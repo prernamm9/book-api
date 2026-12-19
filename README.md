@@ -1,45 +1,26 @@
-# Books to Scrape - Reverse Engineered API
+# Books to Scrape API
 
-## Overview
+I built this project to access the [Books to Scrape](https://books.toscrape.com/) catalogue through a REST API. The site provides HTML pages, so I used Jsoup to extract each book’s title, price, availability and rating.
 
-This project reverse-engineers the publicly accessible catalog of Books to Scrape and exposes REST APIs for accessing book data.
+## Run locally
 
-The source website does not provide an official public developer API for its catalog, so this project uses its publicly accessible HTML pages as the data source.
+The project uses Java 21, Spring Boot and Maven. From the project directory, run the Maven wrapper with `mvnw.cmd spring-boot:run` on Windows or `sh mvnw spring-boot:run` on macOS and Linux.
 
-The application is built using Java, Spring Boot, Maven, and Jsoup.
+Open [localhost:8080/hello](http://localhost:8080/hello) to check that the server is running. Book requests need an internet connection.
 
-## Tech Stack
+## API endpoints
 
-- Java 21
-- Spring Boot
-- Maven
-- Jsoup
-- REST API
-- JUnit 5
-- Git / GitHub
+| GET request | Result |
+| --- | --- |
+| `/hello` | Check that the API is running |
+| `/api/books?page=2` | Get the second page of books, up to 20 per page |
+| `/api/books/1` | Get the first book in the catalogue |
+| `/api/search?title=light` | Find titles containing “light”, ignoring case |
 
-## Features
+For example, try `curl "http://localhost:8080/api/books/1"` or run [test-api.bat](test-api.bat) on Windows to try several requests, including an invalid ID.
 
-- Scrape book information from the public website
-- Automatically discover book URLs across catalog pages
-- Get a book by ID
-- Paginate through books
-- Search books by title
-- Handle invalid book IDs
-- Basic automated testing
+## How it works
 
-## Book Data
+[BookCatalogScraper](src/main/java/com/example/book_api/BookCatalogScraper.java) collects the book links and caches the list in memory. Each ID refers to a book’s position in that list, so IDs can change if the catalogue is reordered.
 
-The API extracts:
-
-- Title
-- Price
-- Availability
-- Rating
-
-## API Endpoints
-
-### Health Check
-
-```text
-GET /hello
+[BookScraper](src/main/java/com/example/book_api/BookScraper.java) reads the details from each book page. Title searches scan the catalogue pages and can take longer than a single book lookup.
